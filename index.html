@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eaf4ff"><title>DUY BẢO — Roblox Script Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="orb orb-a"></div><div class="orb orb-b"></div>
+  <header class="topbar glass">
+    <a class="brand" href="#"><span class="crown">♛</span><span>DUY BẢO<small>ROBLOX SCRIPT HUB</small></span></a>
+    <nav><a href="#scripts">Script Free</a><a href="#executors">Executors</a><a href="#updates">Cập nhật</a><button id="adminOpen" class="btn subtle">Admin</button></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">✦ KHO SCRIPT ROBLOX MIỄN PHÍ</span>
+        <h1>DUY BẢO</h1><p>Tìm kiếm script miễn phí nhanh chóng, dễ dàng.</p>
+        <div class="search glass"><span>⌕</span><input id="search" placeholder="Tìm RealKid, Blox Fruits..." aria-label="Tìm script"><button class="btn" id="searchBtn">Tìm kiếm</button></div>
+        <div class="pills"><span>✓ Chỉ hiển thị script free</span><span>✦ PC & Mobile</span><span>↻ Cập nhật liên tục</span></div>
+      </div>
+      <div class="hero-art glass"><div class="bubble b1">✦</div><div class="bubble b2">DB</div><div class="hero-cube">◇</div><div class="hero-caption">SCRIPT HUB<br><b>YOUR COMMUNITY</b></div></div>
+    </section>
+    <section class="platforms">
+      <button class="platform selected" data-platform="all"><b>✧</b><span>Tất cả script<small>PC & Mobile</small></span></button>
+      <button class="platform" data-platform="pc"><b>▣</b><span>Script PC<small>Dành cho máy tính</small></span></button>
+      <button class="platform" data-platform="mobile"><b>▯</b><span>Script Mobile<small>Dành cho điện thoại</small></span></button>
+    </section>
+    <section id="scripts" class="section">
+      <div class="section-head"><div><span class="eyebrow">THƯ VIỆN</span><h2>Script miễn phí</h2><p>Các script được đăng trong thư viện cộng đồng.</p></div><span class="count" id="scriptCount">0 script</span></div>
+      <div id="scriptGrid" class="cards"></div>
+      <div id="empty" class="empty glass" hidden>Không tìm thấy script phù hợp.</div>
+    </section>
+    <section id="executors" class="section">
+      <div class="section-head"><div><span class="eyebrow">CÔNG CỤ</span><h2>Executors</h2><p>Chỉ hiển thị liên kết do quản trị viên thêm.</p></div></div>
+      <div class="executor-columns"><div class="glass panel"><h3>▯ Mobile</h3><div id="mobileExecutors"></div></div><div class="glass panel"><h3>▣ PC</h3><div id="pcExecutors"></div></div></div>
+    </section>
+    <section id="updates" class="section submit-box glass">
+      <div><span class="eyebrow">ĐÓNG GÓP CỘNG ĐỒNG</span><h2>Bạn có script miễn phí?</h2><p>Gửi thông tin để admin kiểm tra trước khi đăng công khai.</p></div>
+      <button class="btn" id="submitOpen">＋ Gửi script</button>
+    </section>
+  </main>
+  <footer>♛ <b>DUY BẢO</b> · Roblox Script Hub <span>Chỉ chia sẻ nội dung miễn phí từ nguồn bạn tin cậy.</span></footer>
+
+  <dialog id="adminDialog" class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="admin-brand"><span>♛</span><b>DUY BẢO<small>ADMIN CONSOLE</small></b></div>
+      <div class="admin-nav-label">WORKSPACE</div>
+      <button class="admin-nav active" data-view="overview">▦ <span>Tổng quan</span></button>
+      <button class="admin-nav" data-view="scripts">⌘ <span>Quản lý Script</span></button>
+      <button class="admin-nav" data-view="executors">◈ <span>Executors</span></button>
+      <button class="admin-nav" data-view="proposals">✉ <span>Đề xuất cộng đồng</span></button>
+      <div class="admin-sidebar-bottom"><div class="admin-avatar">DB</div><div><b>Quản trị viên</b><small>DUY BẢO HUB</small></div><button class="x" data-close="adminDialog">×</button></div>
+    </aside>
+    <section class="admin-main">
+      <header class="admin-top"><div><span class="eyebrow">CONTROL CENTER</span><h2>Admin Dashboard</h2></div><div class="admin-top-right"><span class="admin-live">● Hệ thống quản trị</span><button class="btn subtle" data-close="adminDialog">Đóng</button></div></header>
+      <div id="loginArea" class="admin-login glass"><div class="login-mark">♛</div><h2>Đăng nhập quản trị</h2><p>Đăng nhập để quản lý thư viện DUY BẢO.</p><input id="adminEmail" type="email" placeholder="Email admin"><input id="adminPassword" type="password" placeholder="Mật khẩu"><button class="btn full" id="loginBtn">Đăng nhập Admin</button><p class="hint" id="loginMsg"></p></div>
+      <div id="adminArea" hidden>
+        <div class="admin-stats">
+          <article class="admin-stat glass"><span class="stat-icon blue">⌘</span><div><small>Tổng số script</small><strong id="statScripts">0</strong><em>Trong thư viện</em></div></article>
+          <article class="admin-stat glass"><span class="stat-icon green">✓</span><div><small>Script miễn phí</small><strong id="statFree">0</strong><em>Đang hiển thị</em></div></article>
+          <article class="admin-stat glass"><span class="stat-icon violet">◈</span><div><small>Executors</small><strong id="statExecutors">0</strong><em>PC & Mobile</em></div></article>
+          <article class="admin-stat glass"><span class="stat-icon orange">✉</span><div><small>Đề xuất</small><strong id="statProposals">—</strong><em>Chờ kiểm tra</em></div></article>
+        </div>
+        <div class="admin-content-grid">
+          <section class="admin-workspace glass">
+            <div class="admin-work-head"><div><span class="eyebrow">CONTENT MANAGEMENT</span><h3 id="adminSectionTitle">Thư viện Script</h3></div><div class="admin-actions"><button class="btn subtle" data-admin-tab="executors">Executors</button><button class="btn" id="showAddScript">＋ Thêm Script</button></div></div>
+            <div id="adminScripts">
+              <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>TÊN SCRIPT</th><th>NỀN TẢNG</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="adminScriptList"></tbody></table></div>
+              <div class="admin-form-card"><h3>＋ Thêm script mới</h3><div class="admin-form-grid"><input id="sName" placeholder="Tên script (ví dụ RealKid Hub)"><input id="sGame" placeholder="Tên game"><select id="sPlatform"><option value="pc">PC</option><option value="mobile">Mobile</option><option value="both">PC & Mobile</option></select><input id="sVersion" placeholder="Phiên bản (không bắt buộc)"><input id="sSource" placeholder="Link nguồn tham khảo (https://...)"></div><textarea id="sCode" placeholder="Dán mã script miễn phí tại đây"></textarea><button class="btn" id="saveScript">Lưu vào thư viện</button></div>
+            </div>
+            <div id="adminExecutors" hidden><div class="admin-form-card"><h3>＋ Thêm Executor</h3><div class="admin-form-grid"><input id="eName" placeholder="Tên executor"><select id="ePlatform"><option value="mobile">Mobile</option><option value="pc">PC</option></select><input id="eVersion" placeholder="Phiên bản"><input id="eUrl" placeholder="Link tải chính thức HTTPS"></div><button class="btn" id="saveExecutor">Lưu Executor</button></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>TÊN EXECUTOR</th><th>NỀN TẢNG</th><th>LINK</th><th>THAO TÁC</th></tr></thead><tbody id="adminExecutorList"></tbody></table></div></div>
+            <div id="adminProposals" hidden class="proposal-note">Các đề xuất từ cộng đồng cần được kiểm tra trước khi đưa vào thư viện công khai. Bản demo hiện lưu đề xuất trong Supabase.</div>
+          </section>
+          <aside class="admin-right">
+            <div class="glass admin-tip"><span class="tip-icon">✦</span><h3>Quản lý nội dung</h3><p>Chỉ đăng script miễn phí, có nguồn rõ ràng và đã được kiểm tra trước khi chia sẻ.</p><div class="tip-line"><span>Tiêu chí</span><b>Free only</b></div><div class="tip-line"><span>Phân loại</span><b>PC / Mobile</b></div></div>
+            <div class="glass admin-tip"><span class="eyebrow">QUICK ACTIONS</span><h3>Thao tác nhanh</h3><button class="quick-action" id="quickAddScript">＋ Thêm script mới <span>→</span></button><button class="quick-action" id="quickExecutors">◈ Quản lý Executors <span>→</span></button><button class="quick-action" id="logoutBtn">↪ Đăng xuất <span>→</span></button></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="submitDialog" class="modal glass"><button class="x" data-close="submitDialog">×</button><span class="eyebrow">GỬI ĐỀ XUẤT</span><h2>Đề xuất script</h2><input id="pName" placeholder="Tên script"><input id="pGame" placeholder="Tên game"><select id="pPlatform"><option value="pc">PC</option><option value="mobile">Mobile</option><option value="both">PC & Mobile</option></select><input id="pSource" placeholder="Link nguồn công khai"><textarea id="pNote" placeholder="Ghi chú cho admin"></textarea><button class="btn full" id="sendProposal">Gửi đề xuất</button><p class="hint" id="proposalMsg">Đề xuất cần được admin kiểm tra; không tự động xuất bản.</p></dialog>
+  <script src="app.js"></script>
+</body></html>

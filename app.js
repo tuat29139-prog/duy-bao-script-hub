@@ -212,14 +212,12 @@ $("musicToggle").onclick=()=>{
   $("musicToggle").textContent=panel.hidden?"♫ Tìm nhạc":"♫ Đóng tìm nhạc";
   if(!panel.hidden)$("musicSearch").focus();
 };
-$("musicSearchClose").onclick=()=>{$("musicAudio").pause();$("musicPanel").hidden=true;$("musicToggle").setAttribute("aria-expanded","false");$("musicToggle").textContent="♫ Tìm nhạc";};
+$("musicSearchClose").onclick=()=>{$("musicPanel").hidden=true;$("musicToggle").setAttribute("aria-expanded","false");$("musicToggle").textContent="♫ Tìm nhạc";};
 async function searchMusic(){
   const q=$("musicSearch").value.trim();
   if(!q){$("musicSearch").focus();return;}
   const results=$("musicResults");
   results.textContent="Đang tìm bài hát…";
-  $("musicNowPlaying").hidden=true;
-  $("musicAudio").pause();
   try{
     const response=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&entity=song&limit=12");
     if(!response.ok)throw new Error("Không kết nối được kho nhạc.");

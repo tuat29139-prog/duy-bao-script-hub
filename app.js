@@ -20,6 +20,24 @@ let editingScriptId = null;
 
 const $=id=>document.getElementById(id);
 function syncMusicVisibility(){const anyOpen=!!document.querySelector("dialog[open]");$("musicToggle").hidden=anyOpen;}
+function setAdminView(view){
+  const overview=view==="overview";
+  $("adminOverview").hidden=!overview;
+  $("adminContentGrid").hidden=overview;
+  $("adminScripts").hidden=view!=="scripts";
+  $("adminExecutors").hidden=view!=="executors";
+  $("adminProposals").hidden=view!=="proposals";
+  $("adminSectionTitle").textContent=({overview:"Tổng quan thư viện",scripts:"Quản lý Script",executors:"Quản lý Executors",proposals:"Đề xuất cộng đồng"})[view]||"Quản trị";
+  document.querySelectorAll(".admin-nav").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
+  $("adminMain").scrollTop=0;
+}
+function showSaveError(kind,error){
+  const msg=error?.message||"Không rõ nguyên nhân";
+  const hint=error?.code==="42501"||/permission|row.level|policy/i.test(msg)
+    ?" Quyền ghi bị Supabase RLS từ chối. Hãy chạy lại supabase.sql trong đúng project và đăng nhập đúng email Admin."
+    :"";
+  alert("Không thể lưu "+kind+": "+msg+hint);
+}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 async function load(){
@@ -106,17 +124,17 @@ document.addEventListener("click",async ev=>{
     }
   }
   const edit=ev.target.closest("[data-edit-script]");
-  if(edit){const s=scripts.find(x=>String(x.id)===edit.dataset.editScript);if(s){editingScriptId=s.id; $("sName").value=s.name||""; $("sGame").value=s.game||""; $("sPlatform").value=s.platform||"pc"; $("sVersion").value=s.version||""; $("sSource").value=s.source_url||s.source||""; $("sCode").value=s.code||""; $("saveScript").textContent="Cập nhật Script"; $("adminOverview").hidden=true; $("adminScripts").hidden=false; $("adminExecutors").hidden=true; $("adminProposals").hidden=true; $("adminSectionTitle").textContent="Chỉnh sửa Script"; document.querySelectorAll(".admin-nav").forEach(x=>x.classList.toggle("active",x.dataset.view==="scripts")); $("sName").focus();}}
+  if(edit){const s=scripts.find(x=>String(x.id)===edit.dataset.editScript);if(s){editingScriptId=s.id; $("sName").value=s.name||""; $("sGame").value=s.game||""; $("sPlatform").value=s.platform||"pc"; $("sVersion").value=s.version||""; $("sSource").value=s.source_url||s.source||""; $("sCode").value=s.code||""; $("saveScript").textContent="Cập nhật Script"; setAdminView("scripts"); $("sName").focus();}}
   const ds=ev.target.closest("[data-delete-script]");
   if(ds&&db){if(confirm("Xóa script này?")){const {error}=await db.from("scripts").delete().eq("id",ds.dataset.deleteScript);if(error)alert(error.message);else await load();}}
   const de=ev.target.closest("[data-delete-executor]");
   if(de&&db){if(confirm("Xóa executor này?")){const {error}=await db.from("executors").delete().eq("id",de.dataset.deleteExecutor);if(error)alert(error.message);else await load();}}
   const close=ev.target.closest("[data-close]");if(close){$(close.dataset.close).close();window.requestAnimationFrame(syncMusicVisibility);}
-  const tab=ev.target.closest("[data-admin-tab]");if(tab){$("adminOverview").hidden=true;$("adminScripts").hidden=tab.dataset.adminTab!=="scripts";$("adminExecutors").hidden=tab.dataset.adminTab!=="executors";$("adminProposals").hidden=true;$("adminSectionTitle").textContent=tab.dataset.adminTab==="scripts"?"Quản lý Script":"Quản lý Executors";}
-  const view=ev.target.closest("[data-view]");if(view){document.querySelectorAll(".admin-nav").forEach(x=>x.classList.toggle("active",x===view));const v=view.dataset.view;$("adminOverview").hidden=v!=="overview";$("adminScripts").hidden=v!=="scripts";$("adminExecutors").hidden=v!=="executors";$("adminProposals").hidden=v!=="proposals";$("adminSectionTitle").textContent=({overview:"Tổng quan thư viện",scripts:"Quản lý Script",executors:"Quản lý Executors",proposals:"Đề xuất cộng đồng"})[v];}
-  const overviewGo=ev.target.closest("[data-overview-go]");if(overviewGo){const v=overviewGo.dataset.overviewGo;$("adminOverview").hidden=true;$("adminScripts").hidden=v!=="scripts";$("adminExecutors").hidden=v!=="executors";$("adminProposals").hidden=v!=="proposals";document.querySelectorAll(".admin-nav").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("adminSectionTitle").textContent=({scripts:"Quản lý Script",executors:"Quản lý Executors",proposals:"Đề xuất cộng đồng"})[v];}
-  if(ev.target.closest("#showAddScript")||ev.target.closest("#quickAddScript")){$("adminOverview").hidden=true;$("adminScripts").hidden=false;$("adminExecutors").hidden=true;$("adminProposals").hidden=true;$("adminSectionTitle").textContent="Thêm Script mới";document.querySelectorAll(".admin-nav").forEach(x=>x.classList.toggle("active",x.dataset.view==="scripts"));$("sName").focus();}
-  if(ev.target.closest("#quickExecutors")){$("adminOverview").hidden=true;$("adminScripts").hidden=true;$("adminExecutors").hidden=false;$("adminProposals").hidden=true;$("adminSectionTitle").textContent="Quản lý Executors";document.querySelectorAll(".admin-nav").forEach(x=>x.classList.toggle("active",x.dataset.view==="executors"));}
+  const tab=ev.target.closest("[data-admin-tab]");if(tab)setAdminView(tab.dataset.adminTab);
+  const view=ev.target.closest("[data-view]");if(view)setAdminView(view.dataset.view);
+  const overviewGo=ev.target.closest("[data-overview-go]");if(overviewGo)setAdminView(overviewGo.dataset.overviewGo);
+  if(ev.target.closest("#showAddScript")||ev.target.closest("#quickAddScript")){editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");$("saveScript").textContent="Lưu vào thư viện";setAdminView("scripts");$("sName").focus();}
+  if(ev.target.closest("#quickExecutors"))setAdminView("executors");
 });
 
 document.querySelectorAll(".platform").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".platform").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");render();}));
@@ -134,8 +152,8 @@ $("accountLogoutBtn").onclick=async()=>{if(db)await db.auth.signOut();currentUse
 $("loginBtn").onclick=()=>{$("adminDialog").close();$("accountDialog").showModal();syncMusicVisibility();};
 $("logoutBtn").onclick=async()=>{await db?.auth.signOut();currentUser=null;updateAccountUI();$("loginArea").hidden=false;$("adminArea").hidden=true;$("adminDialog").classList.add("admin-auth");};
 
-$("saveScript").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("sName").value.trim(),game:$("sGame").value.trim(),platform:$("sPlatform").value,version:$("sVersion").value.trim(),code:$("sCode").value,source_url:$("sSource").value.trim(),is_free:true};if(!row.name||!row.code)return alert("Nhập tên và mã script.");const query=editingScriptId?db.from("scripts").update(row).eq("id",editingScriptId):db.from("scripts").insert(row);const {error}=await query;if(error)alert(error.message);else{editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");$("saveScript").textContent="Lưu vào thư viện";await load();}};
-$("saveExecutor").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("eName").value.trim(),platform:$("ePlatform").value,version:$("eVersion").value.trim(),url:$("eUrl").value.trim()};if(!row.name||!row.url.startsWith("https://"))return alert("Nhập tên và link HTTPS.");const {error}=await db.from("executors").insert(row);if(error)alert(error.message);else{["eName","eVersion","eUrl"].forEach(x=>$(x).value="");await load();}};
+$("saveScript").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("sName").value.trim(),game:$("sGame").value.trim(),platform:$("sPlatform").value,version:$("sVersion").value.trim(),code:$("sCode").value,source_url:$("sSource").value.trim(),is_free:true};if(!row.name||!row.code)return alert("Nhập tên và mã script.");const button=$("saveScript");button.disabled=true;button.textContent="Đang lưu…";try{const query=editingScriptId?db.from("scripts").update(row).eq("id",editingScriptId):db.from("scripts").insert(row);const {error}=await query;if(error)showSaveError("script",error);else{editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");button.textContent="Lưu vào thư viện";await load();setAdminView("scripts");}}finally{button.disabled=false;button.textContent=editingScriptId?"Cập nhật Script":"Lưu vào thư viện";}};
+$("saveExecutor").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("eName").value.trim(),platform:$("ePlatform").value,version:$("eVersion").value.trim(),url:$("eUrl").value.trim()};if(!row.name||!row.url.startsWith("https://"))return alert("Nhập tên và link HTTPS.");const button=$("saveExecutor");button.disabled=true;button.textContent="Đang lưu…";try{const {error}=await db.from("executors").insert(row);if(error)showSaveError("Executor",error);else{["eName","eVersion","eUrl"].forEach(x=>$(x).value="");await load();setAdminView("executors");}}finally{button.disabled=false;button.textContent="Lưu Executor";}};
 $("sendProposal").onclick=async()=>{if(!db)return alert("Chưa cấu hình hệ thống gửi đề xuất.");const row={name:$("pName").value.trim(),game:$("pGame").value.trim(),platform:$("pPlatform").value,source_url:$("pSource").value.trim(),note:$("pNote").value.trim()};if(!row.name)return alert("Nhập tên script.");const {error}=await db.from("proposals").insert(row);$("proposalMsg").textContent=error?error.message:"Đã gửi đề xuất. Admin sẽ kiểm tra trước khi đăng.";if(!error){["pName","pGame","pSource","pNote"].forEach(x=>$(x).value="");}};
 
 if(db){
@@ -153,54 +171,17 @@ if(db){
 }
 load();
 
-// Original synthesized background music. Audio starts only after the user taps the button.
-let musicContext=null, musicMaster=null, musicTimer=null, musicStep=0;
-const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];
-const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
-function playMusicNote(){
-  if(!musicContext||!musicMaster||musicContext.state!=="running")return;
-  const now=musicContext.currentTime, freq=melody[musicStep%melody.length];
-  const note=musicContext.createOscillator(), ng=musicContext.createGain();
-  note.type="triangle";note.frequency.setValueAtTime(freq,now);
-  ng.gain.setValueAtTime(0.0001,now);ng.gain.exponentialRampToValueAtTime(0.105,now+0.045);ng.gain.exponentialRampToValueAtTime(0.0001,now+0.38);
-  note.connect(ng);ng.connect(musicMaster);note.start(now);note.stop(now+0.4);
-  const bass=musicContext.createOscillator(), bg=musicContext.createGain();
-  bass.type="sine";bass.frequency.setValueAtTime(chords[Math.floor(musicStep/4)%4][0]/2,now);
-  bg.gain.setValueAtTime(0.0001,now);bg.gain.exponentialRampToValueAtTime(0.07,now+0.08);bg.gain.exponentialRampToValueAtTime(0.0001,now+0.5);
-  bass.connect(bg);bg.connect(musicMaster);bass.start(now);bass.stop(now+0.52);
-  if(musicStep%4===0){
-    chords[Math.floor(musicStep/4)%4].forEach((f,i)=>{
-      const pad=musicContext.createOscillator(), pg=musicContext.createGain();
-      pad.type="sine";pad.frequency.value=f*(i===2?2:1);
-      pg.gain.setValueAtTime(0.0001,now);pg.gain.exponentialRampToValueAtTime(0.018,now+0.12);pg.gain.exponentialRampToValueAtTime(0.0001,now+1.55);
-      pad.connect(pg);pg.connect(musicMaster);pad.start(now);pad.stop(now+1.6);
-    });
-  }
-  musicStep++;
-}
-$("musicToggle").onclick=async()=>{
-  const Ctx=window.AudioContext||window.webkitAudioContext;
-  if(!Ctx){$("musicToggle").textContent="Trình duyệt không hỗ trợ âm thanh";return;}
-  if(!musicContext){
-    musicContext=new Ctx();
-    musicMaster=musicContext.createGain();
-    musicMaster.gain.value=0;
-    musicMaster.connect(musicContext.destination);
-  }
-  if(musicContext.state==="suspended")await musicContext.resume();
-  const on=$("musicToggle").getAttribute("aria-pressed")!=="true";
-  $("musicToggle").setAttribute("aria-pressed",String(on));
-  if(on){
-    musicMaster.gain.cancelScheduledValues(musicContext.currentTime);
-    musicMaster.gain.setTargetAtTime(0.72,musicContext.currentTime,0.08);
-    playMusicNote();
-    if(musicTimer!==null)clearInterval(musicTimer);
-    musicTimer=window.setInterval(playMusicNote,430);
-    $("musicToggle").textContent="♫ Tắt nhạc";
-  }else{
-    if(musicTimer!==null){window.clearInterval(musicTimer);musicTimer=null;}
-    musicMaster.gain.cancelScheduledValues(musicContext.currentTime);
-    musicMaster.gain.setTargetAtTime(0,musicContext.currentTime,0.08);
-    $("musicToggle").textContent="♫ Bật nhạc";
-  }
+// Music search opens the full YouTube Music catalogue; this control never changes page visibility.
+$("musicToggle").onclick=()=>{
+  const panel=$("musicPanel");
+  panel.hidden=!panel.hidden;
+  $("musicToggle").setAttribute("aria-expanded",String(!panel.hidden));
+  $("musicToggle").textContent=panel.hidden?"♫ Tìm nhạc":"♫ Đóng tìm nhạc";
+  if(!panel.hidden)$("musicSearch").focus();
 };
+$("musicSearchBtn").onclick=()=>{
+  const q=$("musicSearch").value.trim();
+  if(!q){$("musicSearch").focus();return;}
+  window.open("https://music.youtube.com/search?q="+encodeURIComponent(q),"_blank","noopener,noreferrer");
+};
+$("musicSearch").addEventListener("keydown",ev=>{if(ev.key==="Enter")$("musicSearchBtn").click();});

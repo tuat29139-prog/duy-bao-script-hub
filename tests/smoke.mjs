@@ -10,6 +10,8 @@ const checks=[
 [/function setAdminView\(view\)/,"Admin navigation"],
 [/data-delete-script/,"Script deletion"],
 [/data-edit-script/,"Script editing"],
+[/data-edit-executor/,"Executor editing control"],
+[/function safeHttpUrl\(/,"HTTPS URL validation"],
 [/data-delete-executor/,"Executor deletion"],
 [/data-edit-executor/,"Executor editing"],
 [/db\.from\("executors"\)\.update/,"Executor update"],

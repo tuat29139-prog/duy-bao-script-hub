@@ -28,6 +28,8 @@ function setAdminView(view){
   $("adminExecutors").hidden=view!=="executors";
   $("adminProposals").hidden=view!=="proposals";
   $("adminSectionTitle").textContent=({overview:"Tổng quan thư viện",scripts:"Quản lý Script",executors:"Quản lý Executors",proposals:"Đề xuất cộng đồng"})[view]||"Quản trị";
+  $("showAddScript").hidden=view!=="scripts";
+  $("showAddExecutor").hidden=view!=="executors";
   document.querySelectorAll(".admin-nav").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
   $("adminMain").scrollTop=0;
 }
@@ -129,11 +131,12 @@ document.addEventListener("click",async ev=>{
   if(ds&&db){if(confirm("Xóa script này?")){const {error}=await db.from("scripts").delete().eq("id",ds.dataset.deleteScript);if(error)alert(error.message);else await load();}}
   const de=ev.target.closest("[data-delete-executor]");
   if(de&&db){if(confirm("Xóa executor này?")){const {error}=await db.from("executors").delete().eq("id",de.dataset.deleteExecutor);if(error)alert(error.message);else await load();}}
-  const close=ev.target.closest("[data-close]");if(close){$(close.dataset.close).close();window.requestAnimationFrame(syncMusicVisibility);}
+  const close=ev.target.closest("[data-close]");if(close){const dialog=$(close.dataset.close);if(dialog?.open)dialog.close();window.requestAnimationFrame(syncMusicVisibility);}
   const tab=ev.target.closest("[data-admin-tab]");if(tab)setAdminView(tab.dataset.adminTab);
   const view=ev.target.closest("[data-view]");if(view)setAdminView(view.dataset.view);
   const overviewGo=ev.target.closest("[data-overview-go]");if(overviewGo)setAdminView(overviewGo.dataset.overviewGo);
   if(ev.target.closest("#showAddScript")||ev.target.closest("#quickAddScript")){editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");$("saveScript").textContent="Lưu vào thư viện";setAdminView("scripts");$("sName").focus();}
+  if(ev.target.closest("#showAddExecutor")){["eName","eVersion","eUrl"].forEach(x=>$(x).value="");$("ePlatform").value="mobile";setAdminView("executors");$("eName").focus();}
   if(ev.target.closest("#quickExecutors"))setAdminView("executors");
 });
 
@@ -142,7 +145,7 @@ $("search").addEventListener("input",render);
 $("searchBtn").onclick=render;
 
 $("accountOpen").onclick=()=>{$("accountDialog").showModal();updateAccountUI();syncMusicVisibility();};
-$("adminOpen").onclick=()=>{if(isAdmin()){$("loginArea").hidden=true;$("adminArea").hidden=false;$("adminDialog").classList.remove("admin-auth");$("adminDialog").showModal();syncMusicVisibility();load();return;} $("accountMsg").textContent=currentUser?"Tài khoản này không có quyền Admin.":"Đăng nhập bằng tài khoản của bạn; nếu là Admin, hệ thống sẽ tự mở Dashboard."; $("accountDialog").showModal();syncMusicVisibility();};
+$("adminOpen").onclick=()=>{if(isAdmin()){$("loginArea").hidden=true;$("adminArea").hidden=false;setAdminView("overview");$("adminDialog").classList.remove("admin-auth");if(!$("adminDialog").open)$("adminDialog").showModal();syncMusicVisibility();load();return;} $("accountMsg").textContent=currentUser?"Tài khoản này không có quyền Admin.":"Đăng nhập bằng tài khoản của bạn; nếu là Admin, hệ thống sẽ tự mở Dashboard."; $("accountDialog").showModal();syncMusicVisibility();};
 $("submitOpen").onclick=()=>{$("submitDialog").showModal();syncMusicVisibility();};
 
 $("signupBtn").onclick=async()=>{if(!db){$("accountMsg").textContent="Website chưa được kết nối Supabase.";return;}const email=$("accountEmail").value.trim(),password=$("accountPassword").value;if(!email||password.length<6){$("accountMsg").textContent="Nhập email hợp lệ và mật khẩu ít nhất 6 ký tự.";return;}const {data,error}=await db.auth.signUp({email,password});$("accountMsg").textContent=error?error.message:(data.session?"Tạo tài khoản thành công và đã đăng nhập.":"Đã gửi email xác nhận. Hãy mở hộp thư để xác nhận tài khoản.");};
@@ -150,7 +153,7 @@ $("accountLoginBtn").onclick=async()=>{if(!db){$("accountMsg").textContent="Webs
 $("accountLogoutBtn").onclick=async()=>{if(db)await db.auth.signOut();currentUser=null;updateAccountUI();$("accountMsg").textContent="Bạn đã đăng xuất.";};
 
 $("loginBtn").onclick=()=>{$("adminDialog").close();$("accountDialog").showModal();syncMusicVisibility();};
-$("logoutBtn").onclick=async()=>{await db?.auth.signOut();currentUser=null;updateAccountUI();$("loginArea").hidden=false;$("adminArea").hidden=true;$("adminDialog").classList.add("admin-auth");};
+$("logoutBtn").onclick=async()=>{await db?.auth.signOut();currentUser=null;updateAccountUI();$("adminDialog").close();$("loginArea").hidden=false;$("adminArea").hidden=true;$("adminDialog").classList.add("admin-auth");syncMusicVisibility();};
 
 $("saveScript").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("sName").value.trim(),game:$("sGame").value.trim(),platform:$("sPlatform").value,version:$("sVersion").value.trim(),code:$("sCode").value,source_url:$("sSource").value.trim(),is_free:true};if(!row.name||!row.code)return alert("Nhập tên và mã script.");const button=$("saveScript");button.disabled=true;button.textContent="Đang lưu…";try{const query=editingScriptId?db.from("scripts").update(row).eq("id",editingScriptId):db.from("scripts").insert(row);const {error}=await query;if(error)showSaveError("script",error);else{editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");button.textContent="Lưu vào thư viện";await load();setAdminView("scripts");}}finally{button.disabled=false;button.textContent=editingScriptId?"Cập nhật Script":"Lưu vào thư viện";}};
 $("saveExecutor").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("eName").value.trim(),platform:$("ePlatform").value,version:$("eVersion").value.trim(),url:$("eUrl").value.trim()};if(!row.name||!row.url.startsWith("https://"))return alert("Nhập tên và link HTTPS.");const button=$("saveExecutor");button.disabled=true;button.textContent="Đang lưu…";try{const {error}=await db.from("executors").insert(row);if(error)showSaveError("Executor",error);else{["eName","eVersion","eUrl"].forEach(x=>$(x).value="");await load();setAdminView("executors");}}finally{button.disabled=false;button.textContent="Lưu Executor";}};

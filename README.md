@@ -8,9 +8,9 @@ Mở `index.html` bằng trình duyệt. Khi chưa cấu hình Supabase, trang h
 ## Bật dữ liệu dùng chung và Admin
 1. Tạo project tại https://supabase.com/ (gói miễn phí có thể đủ cho bản thử nghiệm).
 2. Mở SQL Editor, chạy toàn bộ nội dung `supabase.sql`.
-3. Trong Authentication, tạo tài khoản admin (email + mật khẩu). Không bật đăng ký công khai.
+3. Trong Authentication, tạo tài khoản admin (email + mật khẩu). Ghi lại UUID của tài khoản admin và kiểm tra UUID trong `supabase.sql` và `app.js` trùng khớp. Đăng ký thành viên công khai được hỗ trợ bởi website.
 4. Mở `app.js`, thay `SUPABASE_URL` và `SUPABASE_ANON_KEY` bằng Project URL và anon/public key trong Supabase Project Settings → API.
-5. **Bảo mật:** SQL mẫu cho nhanh cần được siết thêm bằng policy chỉ cho phép UID admin ghi/xóa. Trước khi website công khai, thay các policy `to authenticated` bằng kiểm tra UID cụ thể của admin. Không bao giờ đặt `service_role` key trong trình duyệt.
+5. **Bảo mật:** `supabase.sql` giới hạn quyền ghi/xóa nội dung và đọc đề xuất theo UUID admin đã cấu hình. Chỉ dùng publishable/anon key ở trình duyệt; tuyệt đối không đặt `service_role` key trong mã frontend.
 6. Đưa các file này lên dịch vụ hosting static như Netlify, Cloudflare Pages hoặc GitHub Pages. Thiết lập deploy từ thư mục chứa `index.html`.
 
 ## Quản trị
@@ -21,4 +21,4 @@ Mở `index.html` bằng trình duyệt. Khi chưa cấu hình Supabase, trang h
 
 ## Lưu ý
 - Danh sách executor không tự tải/cài đặt hay tự xác minh phiên bản. Muốn tự đồng bộ phiên bản cần tích hợp API/release feed chính thức của từng dự án; không nên scrape link không rõ nguồn.
-- Đây là bộ mã nguồn khởi đầu, chưa phải website đã được xuất bản và chưa có URL công khai.
+- Website cần được triển khai lên hosting static và chạy SQL trong đúng Supabase project trước khi đăng nhập, đăng ký và đồng bộ dữ liệu hoạt động đầy đủ.

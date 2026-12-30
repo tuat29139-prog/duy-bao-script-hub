@@ -148,8 +148,16 @@ $("saveExecutor").onclick=async()=>{if(!db)return alert("Cần cấu hình Supab
 $("sendProposal").onclick=async()=>{if(!db)return alert("Chưa cấu hình hệ thống gửi đề xuất.");const row={name:$("pName").value.trim(),game:$("pGame").value.trim(),platform:$("pPlatform").value,source_url:$("pSource").value.trim(),note:$("pNote").value.trim()};if(!row.name)return alert("Nhập tên script.");const {error}=await db.from("proposals").insert(row);$("proposalMsg").textContent=error?error.message:"Đã gửi đề xuất. Admin sẽ kiểm tra trước khi đăng.";if(!error){["pName","pGame","pSource","pNote"].forEach(x=>$(x).value="");}};
 
 if(db){
-  db.auth.getSession().then(({data})=>{currentUser=data.session?.user||null;updateAccountUI();if(isAdmin())load();});
+  db.auth.getSession().then(({data})=>{
+    currentUser=data.session?.user||null;
+    updateAccountUI();
+    if(isAdmin()) load();
+    if(!currentUser && !$("accountDialog").open) $("accountDialog").showModal();
+  });
   db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAccountUI();});
+}else{
+  $("accountMsg").textContent="Website chưa kết nối Supabase. Tài khoản sẽ hoạt động sau khi cấu hình backend.";
+  $("accountDialog").showModal();
 }
 load();
 

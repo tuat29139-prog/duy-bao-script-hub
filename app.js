@@ -15,7 +15,8 @@ let executors = [
   {id:"e2",name:"Solara",platform:"pc",version:"",url:""},
   {id:"e3",name:"Xeno",platform:"pc",version:"",url:""}
 ];
-let proposals = [];\nlet editingScriptId = null;
+let proposals = [];
+let editingScriptId = null;
 
 const $=id=>document.getElementById(id);
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -103,7 +104,9 @@ document.addEventListener("click",async ev=>{
       setTimeout(()=>copyCode.textContent="Sao chép code",1400);
     }
   }
-  const edit=ev.target.closest("[data-edit-script]");\n  if(edit){const s=scripts.find(x=>String(x.id)===edit.dataset.editScript);if(s){editingScriptId=s.id; $("sName").value=s.name||""; $("sGame").value=s.game||""; $("sPlatform").value=s.platform||"pc"; $("sVersion").value=s.version||""; $("sSource").value=s.source_url||s.source||""; $("sCode").value=s.code||""; $("saveScript").textContent="Cập nhật Script"; $("adminScripts").hidden=false; $("adminExecutors").hidden=true; $("adminProposals").hidden=true; $("sName").focus();}}\n  const ds=ev.target.closest("[data-delete-script]");
+  const edit=ev.target.closest("[data-edit-script]");
+  if(edit){const s=scripts.find(x=>String(x.id)===edit.dataset.editScript);if(s){editingScriptId=s.id; $("sName").value=s.name||""; $("sGame").value=s.game||""; $("sPlatform").value=s.platform||"pc"; $("sVersion").value=s.version||""; $("sSource").value=s.source_url||s.source||""; $("sCode").value=s.code||""; $("saveScript").textContent="Cập nhật Script"; $("adminScripts").hidden=false; $("adminExecutors").hidden=true; $("adminProposals").hidden=true; $("sName").focus();}}
+  const ds=ev.target.closest("[data-delete-script]");
   if(ds&&db){if(confirm("Xóa script này?")){const {error}=await db.from("scripts").delete().eq("id",ds.dataset.deleteScript);if(error)alert(error.message);else await load();}}
   const de=ev.target.closest("[data-delete-executor]");
   if(de&&db){if(confirm("Xóa executor này?")){const {error}=await db.from("executors").delete().eq("id",de.dataset.deleteExecutor);if(error)alert(error.message);else await load();}}

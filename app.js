@@ -1,7 +1,7 @@
 // DUY BẢO — Supabase configured
 const SUPABASE_URL = "https://wlxdbgymioovrykokxkd.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_vB2endh9PlO3M27-3TMj6w_j19YO7w6";
-const ADMIN_UID = "8304bfd4-8497-4bb4-abc4-becebbfa33fe";
+const ADMIN_EMAIL = "gayl71246@gmail.com";
 
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
 const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -39,7 +39,7 @@ async function load(){
 }
 
 function isAdmin(user=currentUser){
-  return !!user && ADMIN_UID !== "PASTE_ADMIN_USER_UUID" && user.id === ADMIN_UID;
+  return !!user && (user.email || "").toLowerCase() === ADMIN_EMAIL;
 }
 
 function updateAccountUI(){

@@ -323,3 +323,5 @@ body:has(#scriptCodeDialog[open]) .music-toggle{display:none!important}
 .admin-mobile-close{display:none;margin-left:auto;padding:8px 11px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff18;color:#fff;font:700 12px system-ui;cursor:pointer;touch-action:manipulation}
 @media(max-width:600px){.admin-mobile-close{display:inline-flex;align-items:center;justify-content:center}}
 .admin-actions #showAddScript[hidden],.admin-actions #showAddExecutor[hidden]{display:none!important}
+
+.data-status{margin:8px 0 0;padding:10px 14px;border:1px solid #d97706;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:13px}.data-status[hidden]{display:none!important}

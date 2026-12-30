@@ -140,6 +140,23 @@ document.addEventListener("click",async ev=>{
   if(ev.target.closest("#quickExecutors"))setAdminView("executors");
 });
 
+// Native dialog close controls: direct handlers also work reliably on mobile browsers.
+document.querySelectorAll("[data-close]").forEach(button=>{
+  button.addEventListener("click",ev=>{
+    ev.preventDefault();ev.stopPropagation();
+    const dialog=$(button.dataset.close);
+    if(dialog?.open)dialog.close();
+    syncMusicVisibility();
+  });
+});
+["adminDialog","accountDialog","submitDialog","scriptCodeDialog"].forEach(id=>{
+  const dialog=$(id);
+  dialog.addEventListener("close",syncMusicVisibility);
+  dialog.addEventListener("click",ev=>{
+    if(ev.target===dialog){dialog.close();syncMusicVisibility();}
+  });
+});
+
 document.querySelectorAll(".platform").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".platform").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");render();}));
 $("search").addEventListener("input",render);
 $("searchBtn").onclick=render;

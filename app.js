@@ -19,7 +19,7 @@ let proposals = [];
 let editingScriptId = null;
 
 const $=id=>document.getElementById(id);
-function syncMusicVisibility(){const anyOpen=!!document.querySelector("dialog[open]");$("musicToggle").hidden=anyOpen;}
+function syncMusicVisibility(){const anyOpen=!!document.querySelector("dialog[open]");$("musicToggle").hidden=anyOpen;if(anyOpen&&$("musicPanel")){$("musicPanel").hidden=true;$("musicToggle").setAttribute("aria-expanded","false");$("musicToggle").textContent="♫ Tìm nhạc";}}
 function setAdminView(view){
   const overview=view==="overview";
   $("adminOverview").hidden=!overview;

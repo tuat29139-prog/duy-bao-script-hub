@@ -6,17 +6,12 @@ const ADMIN_EMAIL = "gayl71246@gmail.com";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
 const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } }) : null;
 
-let scripts = [
-  {id:"duy-bao-hub",name:"DUY BẢO HUB",game:"Blox Fruits",platform:"mobile",version:"Mobile",code:'loadstring(game:HttpGet("https://pastefy.app/o36cRotb/raw?part=addon.lua"))()',source_url:"https://pastefy.app/o36cRotb/raw?part=addon.lua",free:true,is_free:true}
-];
+let scripts = [];
 let currentUser = null;
-let executors = [
-  {id:"e1",name:"Delta",platform:"mobile",version:"",url:""},
-  {id:"e2",name:"Solara",platform:"pc",version:"",url:""},
-  {id:"e3",name:"Xeno",platform:"pc",version:"",url:""}
-];
+let executors = [];
 let proposals = [];
 let editingScriptId = null;
+let editingExecutorId = null;
 
 const $=id=>document.getElementById(id);
 function syncMusicVisibility(){const anyOpen=!!document.querySelector("dialog[open]");$("musicToggle").hidden=anyOpen;if(anyOpen&&$("musicPanel")){$("musicPanel").hidden=true;$("musicToggle").setAttribute("aria-expanded","false");$("musicToggle").textContent="♫ Tìm nhạc";}}
@@ -50,14 +45,16 @@ async function load(){
       db.from("scripts").select("*").eq("is_free",true).order("created_at",{ascending:false}),
       db.from("executors").select("*").order("name")
     ]);
-    if(!s.error && s.data) scripts=s.data;
-    if(!e.error && e.data) executors=e.data;
+    if(s.error){console.error('Không tải được scripts:',s.error);scripts=[];}else scripts=s.data||[];
+    if(e.error){console.error('Không tải được executors:',e.error);executors=[];}else executors=e.data||[];
+    const status=$('dataStatus');
+    if(status){const errors=[s.error,e.error].filter(Boolean);status.hidden=!errors.length;status.textContent=errors.length?'Không thể tải dữ liệu từ máy chủ. Kiểm tra kết nối hoặc cấu hình Supabase rồi tải lại trang.':'';}
 
     if(isAdmin()){
       const p = await db.from("proposals").select("*").order("created_at",{ascending:false});
-      if(!p.error && p.data) proposals = p.data;
+      if(p.error){console.error('Không tải được proposals:',p.error);proposals=[];}else proposals=p.data||[];
     }
-  }
+  }else{scripts=[];executors=[];}
   render();
 }
 
@@ -131,6 +128,8 @@ document.addEventListener("click",async ev=>{
   if(edit){const s=scripts.find(x=>String(x.id)===edit.dataset.editScript);if(s){editingScriptId=s.id; $("sName").value=s.name||""; $("sGame").value=s.game||""; $("sPlatform").value=s.platform||"pc"; $("sVersion").value=s.version||""; $("sSource").value=s.source_url||s.source||""; $("sCode").value=s.code||""; $("saveScript").textContent="Cập nhật Script"; setAdminView("scripts"); $("sName").focus();}}
   const ds=ev.target.closest("[data-delete-script]");
   if(ds&&db){if(confirm("Xóa script này?")){const {error}=await db.from("scripts").delete().eq("id",ds.dataset.deleteScript);if(error)alert(error.message);else await load();}}
+  const ee=ev.target.closest("[data-edit-executor]");
+  if(ee){const e=executors.find(x=>String(x.id)===ee.dataset.editExecutor);if(e){editingExecutorId=e.id;$("eName").value=e.name||"";$("ePlatform").value=e.platform||"mobile";$("eVersion").value=e.version||"";$("eUrl").value=e.url||"";$("saveExecutor").textContent="Cập nhật Executor";setAdminView("executors");$("eName").focus();}}
   const de=ev.target.closest("[data-delete-executor]");
   if(de&&db){if(confirm("Xóa executor này?")){const {error}=await db.from("executors").delete().eq("id",de.dataset.deleteExecutor);if(error)alert(error.message);else await load();}}
   const close=ev.target.closest("[data-close]");if(close){const dialog=$(close.dataset.close);if(dialog?.open)dialog.close();window.requestAnimationFrame(syncMusicVisibility);}
@@ -138,7 +137,7 @@ document.addEventListener("click",async ev=>{
   const view=ev.target.closest("[data-view]");if(view)setAdminView(view.dataset.view);
   const overviewGo=ev.target.closest("[data-overview-go]");if(overviewGo)setAdminView(overviewGo.dataset.overviewGo);
   if(ev.target.closest("#showAddScript")||ev.target.closest("#quickAddScript")){editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");$("saveScript").textContent="Lưu vào thư viện";setAdminView("scripts");$("sName").focus();}
-  if(ev.target.closest("#showAddExecutor")){["eName","eVersion","eUrl"].forEach(x=>$(x).value="");$("ePlatform").value="mobile";setAdminView("executors");$("eName").focus();}
+  if(ev.target.closest("#showAddExecutor")){editingExecutorId=null;["eName","eVersion","eUrl"].forEach(x=>$(x).value="");$("ePlatform").value="mobile";$("saveExecutor").textContent="Lưu Executor";setAdminView("executors");$("eName").focus();}
   if(ev.target.closest("#quickExecutors"))setAdminView("executors");
 });
 
@@ -186,7 +185,7 @@ $("loginBtn").onclick=()=>{$("adminDialog").close();$("accountDialog").showModal
 $("logoutBtn").onclick=async()=>{await db?.auth.signOut();currentUser=null;updateAccountUI();$("adminDialog").close();$("loginArea").hidden=false;$("adminArea").hidden=true;$("adminDialog").classList.add("admin-auth");syncMusicVisibility();};
 
 $("saveScript").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("sName").value.trim(),game:$("sGame").value.trim(),platform:$("sPlatform").value,version:$("sVersion").value.trim(),code:$("sCode").value,source_url:$("sSource").value.trim(),is_free:true};if(!row.name||!row.code)return alert("Nhập tên và mã script.");const button=$("saveScript");button.disabled=true;button.textContent="Đang lưu…";try{const query=editingScriptId?db.from("scripts").update(row).eq("id",editingScriptId):db.from("scripts").insert(row);const {error}=await query;if(error)showSaveError("script",error);else{editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");button.textContent="Lưu vào thư viện";await load();setAdminView("scripts");}}finally{button.disabled=false;button.textContent=editingScriptId?"Cập nhật Script":"Lưu vào thư viện";}};
-$("saveExecutor").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("eName").value.trim(),platform:$("ePlatform").value,version:$("eVersion").value.trim(),url:$("eUrl").value.trim()};if(!row.name||!row.url.startsWith("https://"))return alert("Nhập tên và link HTTPS.");const button=$("saveExecutor");button.disabled=true;button.textContent="Đang lưu…";try{const {error}=await db.from("executors").insert(row);if(error)showSaveError("Executor",error);else{["eName","eVersion","eUrl"].forEach(x=>$(x).value="");await load();setAdminView("executors");}}finally{button.disabled=false;button.textContent="Lưu Executor";}};
+$("saveExecutor").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("eName").value.trim(),platform:$("ePlatform").value,version:$("eVersion").value.trim(),url:$("eUrl").value.trim()};if(!row.name||!row.url.startsWith("https://"))return alert("Nhập tên và link HTTPS.");const button=$("saveExecutor");button.disabled=true;button.textContent="Đang lưu…";try{const query=editingExecutorId?db.from("executors").update(row).eq("id",editingExecutorId):db.from("executors").insert(row);const {error}=await query;if(error)showSaveError("Executor",error);else{editingExecutorId=null;["eName","eVersion","eUrl"].forEach(x=>$(x).value="");await load();setAdminView("executors");}}finally{button.disabled=false;button.textContent=editingExecutorId?"Cập nhật Executor":"Lưu Executor";}};
 $("sendProposal").onclick=async()=>{if(!db)return alert("Chưa cấu hình hệ thống gửi đề xuất.");const row={name:$("pName").value.trim(),game:$("pGame").value.trim(),platform:$("pPlatform").value,source_url:$("pSource").value.trim(),note:$("pNote").value.trim()};if(!row.name)return alert("Nhập tên script.");const {error}=await db.from("proposals").insert(row);$("proposalMsg").textContent=error?error.message:"Đã gửi đề xuất. Admin sẽ kiểm tra trước khi đăng.";if(!error){["pName","pGame","pSource","pNote"].forEach(x=>$(x).value="");}};
 
 if(db){

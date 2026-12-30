@@ -4,7 +4,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_vB2endh9PlO3M27-3TMj6w_j19YO7w6";
 const ADMIN_EMAIL = "gayl71246@gmail.com";
 
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
-const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } }) : null;
 
 let scripts = [
   {id:"duy-bao-hub",name:"DUY BẢO HUB",game:"Blox Fruits",platform:"mobile",version:"Mobile",code:'loadstring(game:HttpGet("https://pastefy.app/o36cRotb/raw?part=addon.lua"))()',source_url:"https://pastefy.app/o36cRotb/raw?part=addon.lua",free:true,is_free:true}
@@ -162,30 +162,29 @@ if(db){
 }
 load();
 
-// Original synthesized background melody (starts only after a user tap).
+// Original synthesized background music. Audio starts only after the user taps the button.
 let musicContext=null, musicMaster=null, musicTimer=null, musicStep=0;
-const melody=[392,440,523.25,440,349.23,392,440,392,329.63,392,440,523.25,440,392,349.23,329.63];
+const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];
+const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
 function playMusicNote(){
-  if(!musicContext||!musicMaster)return;
-  const now=musicContext.currentTime;
-  const freq=melody[musicStep%melody.length];
-  const osc=musicContext.createOscillator();
-  const gain=musicContext.createGain();
-  osc.type="triangle";
-  osc.frequency.setValueAtTime(freq,now);
-  gain.gain.setValueAtTime(0.0001,now);
-  gain.gain.exponentialRampToValueAtTime(0.045,now+0.035);
-  gain.gain.exponentialRampToValueAtTime(0.0001,now+0.48);
-  osc.connect(gain);gain.connect(musicMaster);
-  osc.start(now);osc.stop(now+0.5);
-  const bass=musicContext.createOscillator();
-  const bassGain=musicContext.createGain();
-  bass.type="sine";bass.frequency.value=freq/2;
-  bassGain.gain.setValueAtTime(0.0001,now);
-  bassGain.gain.exponentialRampToValueAtTime(0.018,now+0.04);
-  bassGain.gain.exponentialRampToValueAtTime(0.0001,now+0.55);
-  bass.connect(bassGain);bassGain.connect(musicMaster);
-  bass.start(now);bass.stop(now+0.56);
+  if(!musicContext||!musicMaster||musicContext.state!=="running")return;
+  const now=musicContext.currentTime, freq=melody[musicStep%melody.length];
+  const note=musicContext.createOscillator(), ng=musicContext.createGain();
+  note.type="triangle";note.frequency.setValueAtTime(freq,now);
+  ng.gain.setValueAtTime(0.0001,now);ng.gain.exponentialRampToValueAtTime(0.105,now+0.045);ng.gain.exponentialRampToValueAtTime(0.0001,now+0.38);
+  note.connect(ng);ng.connect(musicMaster);note.start(now);note.stop(now+0.4);
+  const bass=musicContext.createOscillator(), bg=musicContext.createGain();
+  bass.type="sine";bass.frequency.setValueAtTime(chords[Math.floor(musicStep/4)%4][0]/2,now);
+  bg.gain.setValueAtTime(0.0001,now);bg.gain.exponentialRampToValueAtTime(0.07,now+0.08);bg.gain.exponentialRampToValueAtTime(0.0001,now+0.5);
+  bass.connect(bg);bg.connect(musicMaster);bass.start(now);bass.stop(now+0.52);
+  if(musicStep%4===0){
+    chords[Math.floor(musicStep/4)%4].forEach((f,i)=>{
+      const pad=musicContext.createOscillator(), pg=musicContext.createGain();
+      pad.type="sine";pad.frequency.value=f*(i===2?2:1);
+      pg.gain.setValueAtTime(0.0001,now);pg.gain.exponentialRampToValueAtTime(0.018,now+0.12);pg.gain.exponentialRampToValueAtTime(0.0001,now+1.55);
+      pad.connect(pg);pg.connect(musicMaster);pad.start(now);pad.stop(now+1.6);
+    });
+  }
   musicStep++;
 }
 $("musicToggle").onclick=async()=>{
@@ -194,20 +193,23 @@ $("musicToggle").onclick=async()=>{
   if(!musicContext){
     musicContext=new Ctx();
     musicMaster=musicContext.createGain();
-    musicMaster.gain.value=0.65;
+    musicMaster.gain.value=0;
     musicMaster.connect(musicContext.destination);
   }
   if(musicContext.state==="suspended")await musicContext.resume();
   const on=$("musicToggle").getAttribute("aria-pressed")!=="true";
   $("musicToggle").setAttribute("aria-pressed",String(on));
   if(on){
+    musicMaster.gain.cancelScheduledValues(musicContext.currentTime);
+    musicMaster.gain.setTargetAtTime(0.72,musicContext.currentTime,0.08);
     playMusicNote();
-    musicTimer=window.setInterval(playMusicNote,520);
-    $("musicToggle").textContent="♫ Tắt nhạc nền";
+    if(musicTimer!==null)clearInterval(musicTimer);
+    musicTimer=window.setInterval(playMusicNote,430);
+    $("musicToggle").textContent="♫ Tắt nhạc";
   }else{
     if(musicTimer!==null){window.clearInterval(musicTimer);musicTimer=null;}
-    musicMaster.gain.setTargetAtTime(0,musicContext.currentTime,0.15);
-    window.setTimeout(()=>{if(musicMaster&&$("musicToggle").getAttribute("aria-pressed")!=="true")musicMaster.gain.setTargetAtTime(0.65,musicContext.currentTime,0.1);},220);
-    $("musicToggle").textContent="♫ Bật nhạc nền";
+    musicMaster.gain.cancelScheduledValues(musicContext.currentTime);
+    musicMaster.gain.setTargetAtTime(0,musicContext.currentTime,0.08);
+    $("musicToggle").textContent="♫ Bật nhạc";
   }
 };

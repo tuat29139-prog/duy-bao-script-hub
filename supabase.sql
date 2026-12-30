@@ -23,6 +23,15 @@ alter table public.scripts enable row level security;
 alter table public.executors enable row level security;
 alter table public.proposals enable row level security;
 
+-- Explicit API grants are required in some Supabase projects created via SQL Editor.
+-- RLS policies below still decide which rows each role may access.
+grant usage on schema public to anon, authenticated;
+grant select on public.scripts, public.executors to anon, authenticated;
+grant insert on public.proposals to anon, authenticated;
+grant insert, update, delete on public.scripts, public.executors to authenticated;
+grant select on public.proposals to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
 -- Remove old permissive policies if this SQL is being applied to the earlier demo.
 drop policy if exists "public read free scripts" on public.scripts;
 drop policy if exists "admin read all scripts" on public.scripts;

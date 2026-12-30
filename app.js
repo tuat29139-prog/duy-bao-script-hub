@@ -149,6 +149,7 @@ document.querySelectorAll("[data-close]").forEach(button=>{
     syncMusicVisibility();
   });
 });
+$("adminDialog").querySelectorAll('button[data-close="adminDialog"]').forEach(button=>button.addEventListener("click",ev=>{ev.preventDefault();ev.stopImmediatePropagation();$("adminDialog").close();syncMusicVisibility();}));
 ["adminDialog","accountDialog","submitDialog","scriptCodeDialog"].forEach(id=>{
   const dialog=$(id);
   dialog.addEventListener("close",syncMusicVisibility);
@@ -191,7 +192,7 @@ if(db){
 }
 load();
 
-// Music search opens the full YouTube Music catalogue; this control never changes page visibility.
+// In-page music search: iTunes previews play inside the website (usually ~30 seconds).
 $("musicToggle").onclick=()=>{
   const panel=$("musicPanel");
   panel.hidden=!panel.hidden;
@@ -199,10 +200,35 @@ $("musicToggle").onclick=()=>{
   $("musicToggle").textContent=panel.hidden?"♫ Tìm nhạc":"♫ Đóng tìm nhạc";
   if(!panel.hidden)$("musicSearch").focus();
 };
-$("musicSearchClose").onclick=()=>{$("musicPanel").hidden=true;$("musicToggle").setAttribute("aria-expanded","false");$("musicToggle").textContent="♫ Tìm nhạc";};
-$("musicSearchBtn").onclick=()=>{
+$("musicSearchClose").onclick=()=>{$("musicAudio").pause();$("musicPanel").hidden=true;$("musicToggle").setAttribute("aria-expanded","false");$("musicToggle").textContent="♫ Tìm nhạc";};
+async function searchMusic(){
   const q=$("musicSearch").value.trim();
   if(!q){$("musicSearch").focus();return;}
-  window.open("https://music.youtube.com/search?q="+encodeURIComponent(q),"_blank","noopener,noreferrer");
-};
-$("musicSearch").addEventListener("keydown",ev=>{if(ev.key==="Enter")$("musicSearchBtn").click();});
+  const results=$("musicResults");
+  results.textContent="Đang tìm bài hát…";
+  $("musicNowPlaying").hidden=true;
+  $("musicAudio").pause();
+  try{
+    const response=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&entity=song&limit=12");
+    if(!response.ok)throw new Error("Không kết nối được kho nhạc.");
+    const data=await response.json();
+    const tracks=(data.results||[]).filter(x=>x.previewUrl);
+    if(!tracks.length){results.textContent="Không tìm thấy bản nghe thử. Thử tên bài hát hoặc ca sĩ khác.";return;}
+    results.innerHTML=tracks.map((t,i)=>`<button class="music-result" type="button" data-music-index="${i}"><img src="${esc(t.artworkUrl60||"")}" alt=""><span><b>${esc(t.trackName||"Không rõ tên")}</b><small>${esc(t.artistName||"Không rõ nghệ sĩ")}</small></span><em>▶ Nghe</em></button>`).join("");
+    results._tracks=tracks;
+  }catch(error){results.textContent="Lỗi tìm nhạc: "+(error.message||"Vui lòng thử lại.");}
+}
+$("musicSearchBtn").onclick=searchMusic;
+$("musicSearch").addEventListener("keydown",ev=>{if(ev.key==="Enter")searchMusic();});
+$("musicResults").addEventListener("click",ev=>{
+  const item=ev.target.closest("[data-music-index]");
+  if(!item)return;
+  const track=$("musicResults")._tracks?.[Number(item.dataset.musicIndex)];
+  if(!track)return;
+  $("musicArtwork").src=track.artworkUrl100||track.artworkUrl60||"";
+  $("musicTrackTitle").textContent=track.trackName||"Không rõ tên";
+  $("musicTrackArtist").textContent=track.artistName||"";
+  $("musicAudio").src=track.previewUrl;
+  $("musicNowPlaying").hidden=false;
+  $("musicAudio").play().catch(()=>{$("musicTrackArtist").textContent+=" · Nhấn Play để nghe";});
+});

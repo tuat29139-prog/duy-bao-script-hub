@@ -41,7 +41,8 @@
       <button class="btn" id="submitOpen">＋ Gửi script</button>
     </section>
   </main>
-  <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">♫ Bật nhạc nền</button>
+  <button id="musicToggle" class="music-toggle" type="button" aria-expanded="false">♫ Tìm nhạc</button>
+  <section id="musicPanel" class="music-panel glass" hidden aria-label="Tìm nhạc"><button id="musicSearchClose" class="x" type="button" aria-label="Đóng">×</button><b>Tìm bài hát</b><p>Tìm trong kho nhạc YouTube Music.</p><div class="music-search-row"><input id="musicSearch" type="search" placeholder="Nhập tên bài hát hoặc ca sĩ"><button id="musicSearchBtn" class="btn" type="button">Tìm</button></div></section>
   <footer>♛ <b>DUY BẢO</b> · Roblox Script Hub <span>Chỉ chia sẻ nội dung miễn phí từ nguồn bạn tin cậy.</span></footer>
 
   <dialog id="adminDialog" class="admin-shell">
@@ -54,7 +55,7 @@
       <button class="admin-nav" data-view="proposals">✉ <span>Đề xuất cộng đồng</span></button>
       <div class="admin-sidebar-bottom"><div class="admin-avatar">DB</div><div><b>Quản trị viên</b><small>DUY BẢO HUB</small></div><button class="x" data-close="adminDialog">×</button></div>
     </aside>
-    <section class="admin-main">
+    <section id="adminMain" class="admin-main">
       <header class="admin-top"><div><span class="eyebrow">CONTROL CENTER</span><h2>Admin Dashboard</h2></div><div class="admin-top-right"><span class="admin-live">● Hệ thống quản trị</span><button class="btn subtle" data-close="adminDialog">Đóng</button></div></header>
       <div id="loginArea" class="admin-login glass"><div class="login-mark">♛</div><h2>Đăng nhập quản trị</h2><p>Đăng nhập để quản lý thư viện DUY BẢO.</p><input id="adminEmail" type="email" placeholder="Email admin"><input id="adminPassword" type="password" placeholder="Mật khẩu"><button class="btn full" id="loginBtn">Đăng nhập Admin</button><p class="hint" id="loginMsg"></p></div>
       <div id="adminArea" hidden>
@@ -64,7 +65,7 @@
           <article class="admin-stat glass"><span class="stat-icon violet">◈</span><div><small>Executors</small><strong id="statExecutors">0</strong><em>PC & Mobile</em></div></article>
           <article class="admin-stat glass"><span class="stat-icon orange">✉</span><div><small>Đề xuất</small><strong id="statProposals">—</strong><em>Chờ kiểm tra</em></div></article>
         </div>
-        <section id="adminOverview" class="admin-overview"><div class="overview-welcome"><div><span class="eyebrow">TỔNG QUAN HỆ THỐNG</span><h3>Chào mừng trở lại, Admin 👋</h3><p>Chọn một khu vực bên trái để quản lý nội dung. Mọi thay đổi sẽ được đồng bộ qua Supabase.</p></div><span class="overview-mark">♛</span></div><div class="overview-shortcuts"><button class="overview-shortcut" data-overview-go="scripts"><span>⌘</span><b>Quản lý Script</b><small>Thêm, chỉnh sửa và xóa mã script</small><em>Mở khu vực →</em></button><button class="overview-shortcut" data-overview-go="executors"><span>◈</span><b>Executors</b><small>Cập nhật link tải PC và Mobile</small><em>Mở khu vực →</em></button><button class="overview-shortcut" data-overview-go="proposals"><span>✉</span><b>Đề xuất cộng đồng</b><small>Kiểm tra nội dung được gửi lên</small><em>Mở khu vực →</em></button></div></section><div class="admin-content-grid">
+        <section id="adminOverview" class="admin-overview"><div class="overview-welcome"><div><span class="eyebrow">TỔNG QUAN HỆ THỐNG</span><h3>Chào mừng trở lại, Admin 👋</h3><p>Chọn một khu vực bên trái để quản lý nội dung. Mọi thay đổi sẽ được đồng bộ qua Supabase.</p></div><span class="overview-mark">♛</span></div><div class="overview-shortcuts"><button class="overview-shortcut" data-overview-go="scripts"><span>⌘</span><b>Quản lý Script</b><small>Thêm, chỉnh sửa và xóa mã script</small><em>Mở khu vực →</em></button><button class="overview-shortcut" data-overview-go="executors"><span>◈</span><b>Executors</b><small>Cập nhật link tải PC và Mobile</small><em>Mở khu vực →</em></button><button class="overview-shortcut" data-overview-go="proposals"><span>✉</span><b>Đề xuất cộng đồng</b><small>Kiểm tra nội dung được gửi lên</small><em>Mở khu vực →</em></button></div></section><div id="adminContentGrid" class="admin-content-grid" hidden>
           <section class="admin-workspace glass">
             <div class="admin-work-head"><div><span class="eyebrow">CONTENT MANAGEMENT</span><h3 id="adminSectionTitle">Tổng quan thư viện</h3></div><div class="admin-actions"><button class="btn subtle" data-admin-tab="executors">Executors</button><button class="btn" id="showAddScript">＋ Thêm Script</button></div></div>
             <div id="adminScripts" hidden>
@@ -85,5 +86,5 @@
   <dialog id="submitDialog" class="modal glass"><button class="x" data-close="submitDialog">×</button><span class="eyebrow">GỬI ĐỀ XUẤT</span><h2>Đề xuất script</h2><input id="pName" placeholder="Tên script"><input id="pGame" placeholder="Tên game"><select id="pPlatform"><option value="pc">PC</option><option value="mobile">Mobile</option><option value="both">PC & Mobile</option></select><input id="pSource" placeholder="Link nguồn công khai"><textarea id="pNote" placeholder="Ghi chú cho admin"></textarea><button class="btn full" id="sendProposal">Gửi đề xuất</button><p class="hint" id="proposalMsg">Đề xuất cần được admin kiểm tra; không tự động xuất bản.</p></dialog>
   <dialog id="accountDialog" class="glass modal"><button class="x" data-close="accountDialog">×</button><span class="eyebrow">TÀI KHOẢN THÀNH VIÊN</span><h2>Đăng nhập / Đăng ký</h2><input id="accountEmail" type="email" placeholder="Email" autocomplete="email"><input id="accountPassword" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" autocomplete="current-password"><div class="actions"><button type="button" class="btn" id="signupBtn">Tạo tài khoản</button> <button type="button" class="btn" id="accountLoginBtn">Đăng nhập</button> <button type="button" class="btn subtle" id="accountLogoutBtn" hidden>Đăng xuất</button></div><p id="accountMsg" class="hint"></p></dialog>
   <dialog id="scriptCodeDialog" class="modal glass"><button class="x" data-close="scriptCodeDialog">×</button><span class="eyebrow">SCRIPT SOURCE</span><h2 id="codeScriptTitle">Script</h2><p id="codeScriptMeta" class="hint"></p><pre class="code-view"><code id="scriptCodeText"></code></pre><button class="btn full" id="copyScriptCode">Sao chép code</button></dialog>
-  <script src="app.js?v=mobile-layout-5"></script>
+  <script src="app.js?v=admin-music-fix-9"></script>
 </body></html>

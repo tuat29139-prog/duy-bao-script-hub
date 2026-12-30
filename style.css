@@ -317,3 +317,9 @@ body:has(#scriptCodeDialog[open]) .music-toggle{display:none!important}
 .music-now-playing{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:#eaf4ff}
 .music-now-playing[hidden]{display:none!important}.music-now-playing img{width:48px;height:48px;border-radius:8px;object-fit:cover;grid-row:span 2}
 .music-now-playing>div{display:flex;min-width:0;flex-direction:column;gap:3px}.music-now-playing b,.music-now-playing small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.music-now-playing small{font-size:11px;color:#7188a4}.music-now-playing audio{grid-column:1/-1;width:100%;height:38px}
+
+/* Reliable mobile Admin controls: keep close reachable and hide inactive actions. */
+.admin-brand{position:relative}
+.admin-mobile-close{display:none;margin-left:auto;padding:8px 11px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff18;color:#fff;font:700 12px system-ui;cursor:pointer;touch-action:manipulation}
+@media(max-width:600px){.admin-mobile-close{display:inline-flex;align-items:center;justify-content:center}}
+.admin-actions #showAddScript[hidden],.admin-actions #showAddExecutor[hidden]{display:none!important}

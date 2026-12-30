@@ -4,7 +4,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_vB2endh9PlO3M27-3TMj6w_j19YO7w6";
 const ADMIN_EMAIL = "gayl71246@gmail.com";
 
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
-const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } }) : null;
+const db = configured && window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } }) : null;
 
 let scripts = [];
 let currentUser = null;
@@ -37,6 +37,7 @@ function showSaveError(kind,error){
     :"";
   alert("Không thể lưu "+kind+": "+msg+hint);
 }
+function safeHttpUrl(value){try{const url=new URL(String(value||""));return url.protocol==="https:"?url.href:"";}catch{return "";}}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 async function load(){
@@ -77,10 +78,10 @@ function render(){
   $("scriptGrid").innerHTML=list.map(s=>`<article class="script-card glass"><div class="card-top"><span class="tag">✓ MIỄN PHÍ</span><span class="muted">${esc(s.platform==="both"?"PC & Mobile":s.platform.toUpperCase())}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.game||"Roblox")}${s.version?` · ${esc(s.version)}`:""}</p><div class="card-actions"><span class="muted">${esc((s.source_url||s.source)?"Có nguồn tham khảo":"Cộng đồng")}</span><button class="btn" data-view-code="${esc(s.id)}">Xem code</button></div></article>`).join("");
 
   for(const [id,p] of [["mobileExecutors","mobile"],["pcExecutors","pc"]])
-    $(id).innerHTML=executors.filter(e=>e.platform===p).map(e=>`<div class="executor"><span>${esc(e.name)} ${e.version?`<small>${esc(e.version)}</small>`:""}</span>${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">Trang tải ↗</a>`:"<span class='muted'>Chưa có link</span>"}</div>`).join("")||"<p class='muted'>Chưa có dữ liệu.</p>";
+    $(id).innerHTML=executors.filter(e=>e.platform===p).map(e=>`<div class="executor"><span>${esc(e.name)} ${e.version?`<small>${esc(e.version)}</small>`:""}</span>${safeHttpUrl(e.url)?`<a href="${esc(safeHttpUrl(e.url))}" target="_blank" rel="noopener noreferrer">Trang tải ↗</a>`:"<span class='muted'>Chưa có link hợp lệ</span>"}</div>`).join("")||"<p class='muted'>Chưa có dữ liệu.</p>";
 
   $("adminScriptList").innerHTML=scripts.map(s=>`<tr><td>${esc(s.name)}<br><small>${esc(s.game||"Roblox")}</small></td><td>${esc(s.platform==="both"?"PC & Mobile":s.platform.toUpperCase())}</td><td><span class="tag">MIỄN PHÍ</span></td><td><button data-edit-script="${esc(s.id)}">Sửa</button> <button data-delete-script="${esc(s.id)}">Xóa</button></td></tr>`).join("");
-  $("adminExecutorList").innerHTML=executors.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.platform.toUpperCase())}</td><td>${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">Mở link ↗</a>`:"—"}</td><td><button data-delete-executor="${esc(e.id)}">Xóa</button></td></tr>`).join("");
+  $("adminExecutorList").innerHTML=executors.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.platform.toUpperCase())}</td><td>${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">Mở link ↗</a>`:"—"}</td><td><button type="button" data-edit-executor="${esc(e.id)}">Sửa</button> <button type="button" data-delete-executor="${esc(e.id)}">Xóa</button></td></tr>`).join("");
 
   $("statScripts").textContent=scripts.length;
   $("statFree").textContent=scripts.filter(s=>s.is_free!==false&&s.free!==false).length;
@@ -89,7 +90,7 @@ function render(){
 
   if(isAdmin()){
     $("adminProposals").innerHTML = proposals.length
-      ? proposals.map(p=>`<div class="admin-item"><div><b>${esc(p.name)}</b> (${esc(p.game||"Roblox")} · ${esc((p.platform||"").toUpperCase())})<br><small>${esc(p.note||"Không có ghi chú")}</small></div>${p.source_url?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">Nguồn ↗</a>`:""}</div>`).join("")
+      ? proposals.map(p=>`<div class="admin-item"><div><b>${esc(p.name)}</b> (${esc(p.game||"Roblox")} · ${esc((p.platform||"").toUpperCase())})<br><small>${esc(p.note||"Không có ghi chú")}</small></div>${safeHttpUrl(p.source_url)?`<a href="${esc(safeHttpUrl(p.source_url))}" target="_blank" rel="noopener noreferrer">Nguồn ↗</a>`:""}</div>`).join("")
       : "<p class='muted'>Chưa có đề xuất nào từ cộng đồng.</p>";
   }
 }
@@ -185,7 +186,7 @@ $("loginBtn").onclick=()=>{$("adminDialog").close();$("accountDialog").showModal
 $("logoutBtn").onclick=async()=>{await db?.auth.signOut();currentUser=null;updateAccountUI();$("adminDialog").close();$("loginArea").hidden=false;$("adminArea").hidden=true;$("adminDialog").classList.add("admin-auth");syncMusicVisibility();};
 
 $("saveScript").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("sName").value.trim(),game:$("sGame").value.trim(),platform:$("sPlatform").value,version:$("sVersion").value.trim(),code:$("sCode").value,source_url:$("sSource").value.trim(),is_free:true};if(!row.name||!row.code)return alert("Nhập tên và mã script.");const button=$("saveScript");button.disabled=true;button.textContent="Đang lưu…";try{const query=editingScriptId?db.from("scripts").update(row).eq("id",editingScriptId):db.from("scripts").insert(row);const {error}=await query;if(error)showSaveError("script",error);else{editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");button.textContent="Lưu vào thư viện";await load();setAdminView("scripts");}}finally{button.disabled=false;button.textContent=editingScriptId?"Cập nhật Script":"Lưu vào thư viện";}};
-$("saveExecutor").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("eName").value.trim(),platform:$("ePlatform").value,version:$("eVersion").value.trim(),url:$("eUrl").value.trim()};if(!row.name||!row.url.startsWith("https://"))return alert("Nhập tên và link HTTPS.");const button=$("saveExecutor");button.disabled=true;button.textContent="Đang lưu…";try{const query=editingExecutorId?db.from("executors").update(row).eq("id",editingExecutorId):db.from("executors").insert(row);const {error}=await query;if(error)showSaveError("Executor",error);else{editingExecutorId=null;["eName","eVersion","eUrl"].forEach(x=>$(x).value="");await load();setAdminView("executors");}}finally{button.disabled=false;button.textContent=editingExecutorId?"Cập nhật Executor":"Lưu Executor";}};
+$("saveExecutor").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("eName").value.trim(),platform:$("ePlatform").value,version:$("eVersion").value.trim(),url:$("eUrl").value.trim()};if(!row.name||!safeHttpUrl(row.url))return alert("Nhập tên và link HTTPS hợp lệ.");const button=$("saveExecutor");button.disabled=true;button.textContent="Đang lưu…";try{const query=editingExecutorId?db.from("executors").update(row).eq("id",editingExecutorId):db.from("executors").insert(row);const {error}=await query;if(error)showSaveError("Executor",error);else{editingExecutorId=null;["eName","eVersion","eUrl"].forEach(x=>$(x).value="");await load();setAdminView("executors");}}finally{button.disabled=false;button.textContent=editingExecutorId?"Cập nhật Executor":"Lưu Executor";}};
 $("sendProposal").onclick=async()=>{if(!db)return alert("Chưa cấu hình hệ thống gửi đề xuất.");const row={name:$("pName").value.trim(),game:$("pGame").value.trim(),platform:$("pPlatform").value,source_url:$("pSource").value.trim(),note:$("pNote").value.trim()};if(!row.name)return alert("Nhập tên script.");const {error}=await db.from("proposals").insert(row);$("proposalMsg").textContent=error?error.message:"Đã gửi đề xuất. Admin sẽ kiểm tra trước khi đăng.";if(!error){["pName","pGame","pSource","pNote"].forEach(x=>$(x).value="");}};
 
 if(db){

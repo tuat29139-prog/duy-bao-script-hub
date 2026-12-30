@@ -179,6 +179,7 @@ $("musicToggle").onclick=()=>{
   $("musicToggle").textContent=panel.hidden?"♫ Tìm nhạc":"♫ Đóng tìm nhạc";
   if(!panel.hidden)$("musicSearch").focus();
 };
+$("musicSearchClose").onclick=()=>{$("musicPanel").hidden=true;$("musicToggle").setAttribute("aria-expanded","false");$("musicToggle").textContent="♫ Tìm nhạc";};
 $("musicSearchBtn").onclick=()=>{
   const q=$("musicSearch").value.trim();
   if(!q){$("musicSearch").focus();return;}

@@ -162,9 +162,52 @@ if(db){
 }
 load();
 
-let musicContext=null, musicOsc=null, musicGain=null;
-$("musicToggle").onclick=()=>{
-  if(!musicContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){$("musicToggle").textContent="Trình duyệt không hỗ trợ âm thanh";return;}musicContext=new Ctx();musicOsc=musicContext.createOscillator();musicGain=musicContext.createGain();musicOsc.type="sine";musicOsc.frequency.value=174.61;musicGain.gain.value=0;musicOsc.connect(musicGain);musicGain.connect(musicContext.destination);musicOsc.start();}
-  if(musicContext.state==="suspended")musicContext.resume();
-  const on=$("musicToggle").getAttribute("aria-pressed")!=="true";$("musicToggle").setAttribute("aria-pressed",String(on));musicGain.gain.setTargetAtTime(on?0.025:0,musicContext.currentTime,0.25);$("musicToggle").textContent=on?"♫ Tắt nhạc nền":"♫ Bật nhạc nền";
+// Original synthesized background melody (starts only after a user tap).
+let musicContext=null, musicMaster=null, musicTimer=null, musicStep=0;
+const melody=[392,440,523.25,440,349.23,392,440,392,329.63,392,440,523.25,440,392,349.23,329.63];
+function playMusicNote(){
+  if(!musicContext||!musicMaster)return;
+  const now=musicContext.currentTime;
+  const freq=melody[musicStep%melody.length];
+  const osc=musicContext.createOscillator();
+  const gain=musicContext.createGain();
+  osc.type="triangle";
+  osc.frequency.setValueAtTime(freq,now);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(0.045,now+0.035);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+0.48);
+  osc.connect(gain);gain.connect(musicMaster);
+  osc.start(now);osc.stop(now+0.5);
+  const bass=musicContext.createOscillator();
+  const bassGain=musicContext.createGain();
+  bass.type="sine";bass.frequency.value=freq/2;
+  bassGain.gain.setValueAtTime(0.0001,now);
+  bassGain.gain.exponentialRampToValueAtTime(0.018,now+0.04);
+  bassGain.gain.exponentialRampToValueAtTime(0.0001,now+0.55);
+  bass.connect(bassGain);bassGain.connect(musicMaster);
+  bass.start(now);bass.stop(now+0.56);
+  musicStep++;
+}
+$("musicToggle").onclick=async()=>{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx){$("musicToggle").textContent="Trình duyệt không hỗ trợ âm thanh";return;}
+  if(!musicContext){
+    musicContext=new Ctx();
+    musicMaster=musicContext.createGain();
+    musicMaster.gain.value=0.65;
+    musicMaster.connect(musicContext.destination);
+  }
+  if(musicContext.state==="suspended")await musicContext.resume();
+  const on=$("musicToggle").getAttribute("aria-pressed")!=="true";
+  $("musicToggle").setAttribute("aria-pressed",String(on));
+  if(on){
+    playMusicNote();
+    musicTimer=window.setInterval(playMusicNote,520);
+    $("musicToggle").textContent="♫ Tắt nhạc nền";
+  }else{
+    if(musicTimer!==null){window.clearInterval(musicTimer);musicTimer=null;}
+    musicMaster.gain.setTargetAtTime(0,musicContext.currentTime,0.15);
+    window.setTimeout(()=>{if(musicMaster&&$("musicToggle").getAttribute("aria-pressed")!=="true")musicMaster.gain.setTargetAtTime(0.65,musicContext.currentTime,0.1);},220);
+    $("musicToggle").textContent="♫ Bật nhạc nền";
+  }
 };

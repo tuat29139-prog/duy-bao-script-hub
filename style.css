@@ -226,3 +226,40 @@ button,input,select,textarea{max-width:100%;min-width:0}
   .admin-stat strong{font-size:16px}
   .admin-top-right .btn{font-size:10px;padding:7px 8px}
 }
+
+
+/* Final mobile usability pass: keep the music control out of modal workspaces. */
+body:has(#adminDialog[open]) .music-toggle,
+body:has(#accountDialog[open]) .music-toggle,
+body:has(#submitDialog[open]) .music-toggle,
+body:has(#scriptCodeDialog[open]) .music-toggle{display:none!important}
+@media(max-width:600px){
+  .admin-shell[open]{display:flex!important;flex-direction:column!important}
+  .admin-sidebar{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;gap:4px;width:100%;flex:0 0 auto;
+    padding:10px;background:#102b50;overflow:visible;
+  }
+  .admin-brand{grid-column:1/-1;width:100%;padding:0 3px 7px}
+  .admin-nav-label,.admin-sidebar-bottom{display:none!important}
+  .admin-sidebar .admin-nav{
+    display:flex!important;align-items:center;width:100%;min-width:0;
+    margin:0;padding:10px 9px;gap:7px;border-radius:9px;
+    font-size:12px;line-height:1.25;white-space:normal;
+  }
+  .admin-sidebar .admin-nav span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .admin-main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 10px 22px}
+  .admin-content-grid,.admin-workspace,.admin-form-card{min-width:0;max-width:100%}
+  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-form-grid{grid-template-columns:minmax(0,1fr)}
+  .admin-table-wrap{max-width:100%;overflow-x:auto}
+  .admin-table{min-width:430px}
+  .admin-right{display:grid;grid-template-columns:minmax(0,1fr)}
+  .admin-actions .btn{font-size:11px;padding:9px 10px}
+  .music-toggle{z-index:4;max-width:calc(100vw - 20px)}
+}
+@media(max-width:380px){
+  .admin-sidebar .admin-nav{font-size:11px;padding:9px 7px}
+  .admin-main{padding-left:8px;padding-right:8px}
+  .admin-workspace{padding:10px}
+}

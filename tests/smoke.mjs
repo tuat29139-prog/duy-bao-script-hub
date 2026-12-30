@@ -3,28 +3,28 @@ import assert from "node:assert/strict";
 const html=readFileSync("index.html","utf8");
 const js=readFileSync("app.js","utf8");
 const css=readFileSync("style.css","utf8");
-const ids=new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]));
+const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
 const required=["adminDialog","adminCloseMobile","loginArea","adminArea","adminOverview","adminContentGrid","adminScripts","adminExecutors","adminProposals","showAddScript","showAddExecutor","saveScript","saveExecutor","scriptGrid","mobileExecutors","pcExecutors","musicPanel","musicToggle","musicSearch","musicSearchBtn","musicSearchClose","musicResults","musicNowPlaying","musicAudio","musicArtwork","musicTrackTitle","musicTrackArtist","scriptCodeDialog","copyScriptCode","accountDialog"];
 for(const id of required) assert.ok(ids.has(id),"Missing HTML id: "+id);
 const checks=[
-[/function setAdminView\\(view\\)/,"Admin navigation"],
+[/function setAdminView\(view\)/,"Admin navigation"],
 [/data-delete-script/,"Script deletion"],
 [/data-edit-script/,"Script editing"],
 [/data-delete-executor/,"Executor deletion"],
-[/navigator\\.clipboard\\.writeText/,"Copy script"],
-[/db\\.auth\\.signInWithPassword/,"Login"],
-[/db\\.auth\\.signUp/,"Registration"],
-[/db\\.from\\("scripts"\\)\\.insert/,"Script creation"],
-[/db\\.from\\("scripts"\\)\\.update/,"Script update"],
-[/db\\.from\\("executors"\\)\\.insert/,"Executor creation"],
-[/db\\.from\\("executors"\\)\\.delete/,"Executor deletion"],
+[/navigator\.clipboard\.writeText/,"Copy script"],
+[/db\.auth\.signInWithPassword/,"Login"],
+[/db\.auth\.signUp/,"Registration"],
+[/db\.from\("scripts"\)\.insert/,"Script creation"],
+[/db\.from\("scripts"\)\.update/,"Script update"],
+[/db\.from\("executors"\)\.insert/,"Executor creation"],
+[/db\.from\("executors"\)\.delete/,"Executor deletion"],
 [/previewUrl/,"Music preview lookup"],
-[/musicAudio"\\)\\.play\\(\\)/,"Music playback"]
+[/musicAudio"\)\.play\(\)/,"Music playback"]
 ];
 for(const [pattern,label] of checks) assert.ok(pattern.test(js),"Missing feature: "+label);
-const close=js.match(/\\$\\("musicSearchClose"\\)\\.onclick=\\(\\)=>\\{([^}]*)\\}/);
+const close=js.match(/\$\("musicSearchClose"\)\.onclick=\(\)=>\{([^}]*)\}/);
 assert.ok(close,"Music search close handler missing");
 assert.match(close[1],/musicPanel.*hidden=true/);
-assert.doesNotMatch(close[1],/pause\\(/,"Closing search must not pause audio");
+assert.doesNotMatch(close[1],/pause\(/,"Closing search must not pause audio");
 assert.match(css,/music-now-playing/,"Persistent player styles missing");
 console.log("PASS: "+required.length+" HTML elements and "+checks.length+" feature wiring checks.");

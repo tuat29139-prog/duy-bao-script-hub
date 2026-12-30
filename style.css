@@ -300,3 +300,7 @@ body:has(#scriptCodeDialog[open]) .music-toggle{display:none!important}
 .music-search-row .btn{padding:10px 15px}
 .admin-content-grid[hidden],.admin-overview[hidden],#adminScripts[hidden],#adminExecutors[hidden],#adminProposals[hidden]{display:none!important}
 @media(max-width:600px){.music-panel{right:10px;bottom:60px;width:calc(100vw - 20px);padding:15px}.music-search-row{align-items:stretch}.music-search-row input{font-size:12px}}
+
+/* Admin action buttons follow the active section; hidden controls stay hidden. */
+.admin-actions button[hidden]{display:none!important}
+.admin-shell .admin-main button[data-close]{touch-action:manipulation}

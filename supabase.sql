@@ -35,6 +35,13 @@ drop policy if exists "admin insert executors" on public.executors;
 drop policy if exists "admin update executors" on public.executors;
 drop policy if exists "admin delete executors" on public.executors;
 drop policy if exists "admin read proposals" on public.proposals;
+drop policy if exists "single admin insert scripts" on public.scripts;
+drop policy if exists "single admin update scripts" on public.scripts;
+drop policy if exists "single admin delete scripts" on public.scripts;
+drop policy if exists "single admin insert executors" on public.executors;
+drop policy if exists "single admin update executors" on public.executors;
+drop policy if exists "single admin delete executors" on public.executors;
+drop policy if exists "single admin read proposals" on public.proposals;
 
 create policy "public read free scripts" on public.scripts for select to anon, authenticated using (is_free = true);
 create policy "admin read all scripts" on public.scripts for select to authenticated using (auth.uid() = '8304bfd4-8497-4bb4-abc4-becebbfa33fe'::uuid);

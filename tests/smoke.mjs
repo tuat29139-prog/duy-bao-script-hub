@@ -29,6 +29,6 @@ assert.ok(close,"Music search close handler missing");
 assert.match(close[1],/musicPanel.*hidden=true/);
 assert.doesNotMatch(close[1],/pause\(/,"Closing search must not pause audio");
 assert.match(css,/music-now-playing/,"Persistent player styles missing");
-assert.match(js,/id="dataStatus"/===undefined?/$^/:/dataStatus/,"Data-load error state exists");
+assert.ok(ids.has("dataStatus"),"Data-load error state exists");
 assert.match(js,/scripts=\[\]/,"No misleading hard-coded script fallback");
 console.log("PASS: "+required.length+" HTML elements and "+checks.length+" feature wiring checks.");

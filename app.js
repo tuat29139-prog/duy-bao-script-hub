@@ -124,26 +124,14 @@ $("search").addEventListener("input",render);
 $("searchBtn").onclick=render;
 
 $("accountOpen").onclick=()=>{$("accountDialog").showModal();updateAccountUI();syncMusicVisibility();};
-$("adminOpen").onclick=()=>{if(!db){$("loginMsg").textContent="Cần cấu hình Supabase trước. Xem README.md.";}$("loginArea").hidden=isAdmin();$("adminArea").hidden=!isAdmin();$("adminDialog").classList.toggle("admin-auth",!isAdmin());$("adminDialog").showModal();syncMusicVisibility();if(isAdmin())load();};
+$("adminOpen").onclick=()=>{if(isAdmin()){$("loginArea").hidden=true;$("adminArea").hidden=false;$("adminDialog").classList.remove("admin-auth");$("adminDialog").showModal();syncMusicVisibility();load();return;} $("accountMsg").textContent=currentUser?"Tài khoản này không có quyền Admin.":"Đăng nhập bằng tài khoản của bạn; nếu là Admin, hệ thống sẽ tự mở Dashboard."; $("accountDialog").showModal();syncMusicVisibility();};
 $("submitOpen").onclick=()=>{$("submitDialog").showModal();syncMusicVisibility();};
 
 $("signupBtn").onclick=async()=>{if(!db){$("accountMsg").textContent="Website chưa được kết nối Supabase.";return;}const email=$("accountEmail").value.trim(),password=$("accountPassword").value;if(!email||password.length<6){$("accountMsg").textContent="Nhập email hợp lệ và mật khẩu ít nhất 6 ký tự.";return;}const {data,error}=await db.auth.signUp({email,password});$("accountMsg").textContent=error?error.message:(data.session?"Tạo tài khoản thành công và đã đăng nhập.":"Đã gửi email xác nhận. Hãy mở hộp thư để xác nhận tài khoản.");};
-$("accountLoginBtn").onclick=async()=>{if(!db){$("accountMsg").textContent="Website chưa được kết nối Supabase.";return;}const {data,error}=await db.auth.signInWithPassword({email:$("accountEmail").value.trim(),password:$("accountPassword").value});if(error){$("accountMsg").textContent=error.message;return;}currentUser=data.user;updateAccountUI();$("accountMsg").textContent="Đăng nhập thành công.";};
+$("accountLoginBtn").onclick=async()=>{if(!db){$("accountMsg").textContent="Website chưa được kết nối Supabase.";return;}const {data,error}=await db.auth.signInWithPassword({email:$("accountEmail").value.trim(),password:$("accountPassword").value});if(error){$("accountMsg").textContent=error.message;return;}currentUser=data.user;updateAccountUI();$("accountDialog").close();if(isAdmin()){$("loginArea").hidden=true;$("adminArea").hidden=false;$("adminDialog").classList.remove("admin-auth");$("adminDialog").showModal();await load();}else{$("accountMsg").textContent="Đăng nhập thành công.";}};
 $("accountLogoutBtn").onclick=async()=>{if(db)await db.auth.signOut();currentUser=null;updateAccountUI();$("accountMsg").textContent="Bạn đã đăng xuất.";};
 
-$("loginBtn").onclick=async()=>{
-  if(!db){$("loginMsg").textContent="Chưa cấu hình Supabase.";return;}
-  const {data,error}=await db.auth.signInWithPassword({email:$("adminEmail").value,password:$("adminPassword").value});
-  if(error){$("loginMsg").textContent=error.message;return;}
-  currentUser=data.user;
-  if(!isAdmin()){await db.auth.signOut();currentUser=null;$("loginMsg").textContent="Tài khoản này không được cấp quyền Admin.";return;}
-  $("loginMsg").textContent="Đăng nhập Admin thành công.";
-  $("adminDialog").classList.remove("admin-auth");
-  $("loginArea").hidden=true;
-  $("adminArea").hidden=false;
-  updateAccountUI();
-  await load();
-};
+$("loginBtn").onclick=()=>{$("adminDialog").close();$("accountDialog").showModal();syncMusicVisibility();};
 $("logoutBtn").onclick=async()=>{await db?.auth.signOut();currentUser=null;updateAccountUI();$("loginArea").hidden=false;$("adminArea").hidden=true;$("adminDialog").classList.add("admin-auth");};
 
 $("saveScript").onclick=async()=>{if(!db)return alert("Cần cấu hình Supabase trước.");const row={name:$("sName").value.trim(),game:$("sGame").value.trim(),platform:$("sPlatform").value,version:$("sVersion").value.trim(),code:$("sCode").value,source_url:$("sSource").value.trim(),is_free:true};if(!row.name||!row.code)return alert("Nhập tên và mã script.");const query=editingScriptId?db.from("scripts").update(row).eq("id",editingScriptId):db.from("scripts").insert(row);const {error}=await query;if(error)alert(error.message);else{editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");$("saveScript").textContent="Lưu vào thư viện";await load();}};
@@ -157,7 +145,7 @@ if(db){
     if(isAdmin()) load();
     if(!currentUser && !$("accountDialog").open){$("accountDialog").showModal();syncMusicVisibility();}
   });
-  db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAccountUI();});
+  db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAccountUI();if(isAdmin()){$("loginArea").hidden=true;$("adminArea").hidden=false;$("adminDialog").classList.remove("admin-auth");}else{$("adminArea").hidden=true;}});
 }else{
   $("accountMsg").textContent="Website chưa kết nối Supabase. Tài khoản sẽ hoạt động sau khi cấu hình backend.";
   $("accountDialog").showModal();

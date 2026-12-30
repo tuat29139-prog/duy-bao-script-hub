@@ -29,7 +29,9 @@ function setAdminView(view){
   $("adminProposals").hidden=view!=="proposals";
   $("adminSectionTitle").textContent=({overview:"Tổng quan thư viện",scripts:"Quản lý Script",executors:"Quản lý Executors",proposals:"Đề xuất cộng đồng"})[view]||"Quản trị";
   $("showAddScript").hidden=view!=="scripts";
+  $("showAddScript").style.display=view==="scripts"?"inline-flex":"none";
   $("showAddExecutor").hidden=view!=="executors";
+  $("showAddExecutor").style.display=view==="executors"?"inline-flex":"none";
   document.querySelectorAll(".admin-nav").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
   $("adminMain").scrollTop=0;
 }
@@ -138,6 +140,16 @@ document.addEventListener("click",async ev=>{
   if(ev.target.closest("#showAddScript")||ev.target.closest("#quickAddScript")){editingScriptId=null;["sName","sGame","sVersion","sCode","sSource"].forEach(x=>$(x).value="");$("saveScript").textContent="Lưu vào thư viện";setAdminView("scripts");$("sName").focus();}
   if(ev.target.closest("#showAddExecutor")){["eName","eVersion","eUrl"].forEach(x=>$(x).value="");$("ePlatform").value="mobile";setAdminView("executors");$("eName").focus();}
   if(ev.target.closest("#quickExecutors"))setAdminView("executors");
+});
+
+// Keep a dedicated mobile close control permanently reachable in the Admin header.
+$("adminCloseMobile")?.addEventListener("click",ev=>{
+  ev.preventDefault();
+  const dialog=$("adminDialog");
+  if(dialog.open) dialog.close();
+  $("adminArea").hidden=true;
+  $("loginArea").hidden=false;
+  syncMusicVisibility();
 });
 
 // Native dialog close controls: direct handlers also work reliably on mobile browsers.

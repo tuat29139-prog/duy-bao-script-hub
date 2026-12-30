@@ -10,7 +10,7 @@
   <div class="orb orb-a"></div><div class="orb orb-b"></div>
   <header class="topbar glass">
     <a class="brand" href="#"><span class="crown">♛</span><span>DUY BẢO<small>ROBLOX SCRIPT HUB</small></span></a>
-    <nav><a href="#scripts">Script Free</a><a href="#executors">Executors</a><a href="#updates">Cập nhật</a><button id="adminOpen" class="btn subtle">Admin</button></nav>
+    <nav><a href="#scripts">Script Free</a><a href="#executors">Executors</a><a href="#updates">Cập nhật</a><button id="accountOpen" class="btn subtle">Tài khoản</button><button id="adminOpen" class="btn subtle">Admin</button></nav>
   </header>
   <main>
     <section class="hero">
@@ -41,7 +41,7 @@
       <button class="btn" id="submitOpen">＋ Gửi script</button>
     </section>
   </main>
-  <footer>♛ <b>DUY BẢO</b> · Roblox Script Hub <span>Chỉ chia sẻ nội dung miễn phí từ nguồn bạn tin cậy.</span></footer>
+  <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">♫ Bật nhạc nền</button>\n  <footer>♛ <b>DUY BẢO</b> · Roblox Script Hub <span>Chỉ chia sẻ nội dung miễn phí từ nguồn bạn tin cậy.</span></footer>
 
   <dialog id="adminDialog" class="admin-shell">
     <aside class="admin-sidebar">
@@ -82,25 +82,7 @@
     </section>
   </dialog>
   <dialog id="submitDialog" class="modal glass"><button class="x" data-close="submitDialog">×</button><span class="eyebrow">GỬI ĐỀ XUẤT</span><h2>Đề xuất script</h2><input id="pName" placeholder="Tên script"><input id="pGame" placeholder="Tên game"><select id="pPlatform"><option value="pc">PC</option><option value="mobile">Mobile</option><option value="both">PC & Mobile</option></select><input id="pSource" placeholder="Link nguồn công khai"><textarea id="pNote" placeholder="Ghi chú cho admin"></textarea><button class="btn full" id="sendProposal">Gửi đề xuất</button><p class="hint" id="proposalMsg">Đề xuất cần được admin kiểm tra; không tự động xuất bản.</p></dialog>
+  <dialog id="accountDialog" class="glass modal"><button class="x" data-close="accountDialog">×</button><span class="eyebrow">TÀI KHOẢN THÀNH VIÊN</span><h2>Đăng nhập / Đăng ký</h2><input id="accountEmail" type="email" placeholder="Email" autocomplete="email"><input id="accountPassword" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" autocomplete="current-password"><div class="actions"><button type="button" class="btn" id="signupBtn">Tạo tài khoản</button> <button type="button" class="btn" id="accountLoginBtn">Đăng nhập</button> <button type="button" class="btn subtle" id="accountLogoutBtn" hidden>Đăng xuất</button></div><p id="accountMsg" class="hint"></p></dialog>
+  <dialog id="scriptCodeDialog" class="modal glass"><button class="x" data-close="scriptCodeDialog">×</button><span class="eyebrow">SCRIPT SOURCE</span><h2 id="codeScriptTitle">Script</h2><p id="codeScriptMeta" class="hint"></p><pre class="code-view"><code id="scriptCodeText"></code></pre><button class="btn full" id="copyScriptCode">Sao chép code</button></dialog>
   <script src="app.js"></script>
 </body></html>
-<div class="nav-actions">
-  <button type="button" class="btn" id="accountOpen">Tài khoản</button>
-  <button type="button" class="btn" id="adminOpen">Admin</button>
-</div>
-<dialog id="accountDialog" class="glass modal">
-  <div class="modal-head">
-    <h3>Tài khoản thành viên</h3>
-    <button type="button" data-close="accountDialog">✕</button>
-  </div>
-  <div class="modal-body">
-    <input id="accountEmail" type="email" placeholder="Email" autocomplete="email" />
-    <input id="accountPassword" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" autocomplete="current-password" />
-    <div class="actions">
-      <button type="button" class="btn" id="signupBtn">Tạo tài khoản</button>
-      <button type="button" class="btn primary" id="accountLoginBtn">Đăng nhập</button>
-      <button type="button" class="btn" id="accountLogoutBtn" hidden>Đăng xuất</button>
-    </div>
-    <p id="accountMsg" class="muted"></p>
-  </div>
-</dialog>
